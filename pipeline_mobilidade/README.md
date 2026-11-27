@@ -45,6 +45,11 @@ python experimento/avaliacao_v2.py rodar --modelos baselines ets lgbm        # r
 python experimento/avaliacao_v2.py rodar --modelos chronos chronos_cov chronos_oraculo chronos_nan   # ~3 h em CPU
 python experimento/avaliacao_v2.py avaliar                                   # resultados/v2/resultado_v2.json
 
+# 3) Análises complementares (revisão de 11/11): horizonte com origem às 12h e comparações com cada método
+python experimento/horizonte_origem12h.py rodar --modelos baselines          # depois ets, lgbm e chronos (~20 min)
+python experimento/horizonte_origem12h.py avaliar                            # resultados/v2_origem12h/horizonte.json
+python experimento/analise_complementar.py                                   # resultados/v2/analise_complementar.json
+
 python -m mobilidade.cli status      # histórico de execuções (RF25/RF28)
 ```
 
@@ -68,7 +73,7 @@ pela avaliação v2; sozinho, roda a avaliação simples de outubro (`--demo` pa
 ## Testes
 
 ```bash
-python -m unittest -v     # 34 testes, sem internet (respostas simuladas e dados sintéticos)
+python -m unittest -v     # 41 testes, sem internet (respostas simuladas e dados sintéticos)
 ```
 
 Cobrem coleta e leitura (paginação, erros, CSV com vírgula decimal, CAPTCHA), séries e validação (base de eventos,

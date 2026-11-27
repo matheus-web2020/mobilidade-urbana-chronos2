@@ -56,16 +56,22 @@ O que esses números mostram:
 
 - **Contra o ingênuo sazonal semanal**, o Chronos-2 reduziu o MAE em 0,069 km (IC 95% de −0,122 a −0,029) e teve erro
   menor em 38 das 43 séries.
-- **Contra o LightGBM**, o MAE médio ficou próximo (diferença de 0,0001 km, IC 95% de −0,026 a 0,024), mas o LightGBM
-  teve erro menor em 32 das 43 séries (Wilcoxon com ajuste de Holm, p = 0,012). Não foi feito teste de equivalência,
-  portanto o resultado não deve ser lido como empate. O Chronos-2 errou menos nas horas em que havia lentidão.
-- As covariáveis (calendário e clima) melhoraram pouco o Chronos-2, e a diferença não foi estatisticamente
-  significativa.
-- O ganho se concentra nas séries de maior volume: as 10 séries com maior ganho respondem por cerca de 81% do ganho
-  total.
+- **Contra cada um dos métodos simples e o AutoETS**, a diferença de MAE teve IC 95% inteiramente negativo e o
+  Chronos-2 errou menos em 37 a 40 das 43 séries (Wilcoxon com ajuste de Holm, p < 0,001); pelo Diebold–Mariano, só a
+  diferença diante do ingênuo simples não foi significativa.
+- **Contra o LightGBM**, o MAE médio ficou próximo (diferença de 0,0001 km, IC 95% de −0,026 a 0,024, isto é, −12% a
+  +11% do MAE do LightGBM), mas o LightGBM teve erro menor em 32 das 43 séries (Wilcoxon com ajuste de Holm,
+  p = 0,012). Um TOST exploratório, com margens fixadas depois dos resultados, indica equivalência dentro de ±10%
+  (no limite do nível de 5%) e não dentro de ±5%; o resultado não deve ser lido como empate.
+- **Nas horas com lentidão**, o Chronos-2 errou menos que o LightGBM (−0,144 km, IC 95% de −0,319 a −0,034); nas
+  horas sem lentidão, o LightGBM errou menos. Os intervalos de 80% do Chronos-2 cobriram só 67% das horas com lentidão.
+- As covariáveis (calendário e clima) não alteraram o MAE de forma significativa.
+- O ganho sobre o ingênuo semanal se concentra nas séries de maior volume: as 5 maiores parcelas somam 58% da redução
+  de erro, e as 10 maiores, 81% (`contribuicao_corredores.csv`).
 
-Os valores completos, com intervalos, testes e os limiares de seleção de 25% e 75%, estão em
-`pipeline_mobilidade/resultados/v2/resultado_v2.json`.
+Os valores completos estão em `pipeline_mobilidade/resultados/v2/resultado_v2.json` (resumo, testes e limiares de
+seleção de 25% e 75%) e `analise_complementar.json` (comparações com cada método, horas com lentidão, equivalência,
+cobertura, erro por passo do horizonte e parcela de cada corredor).
 
 ---
 
@@ -80,14 +86,18 @@ Os valores completos, com intervalos, testes e os limiares de seleção de 25% e
 │   │   └── adapters/             leitores de cada fonte (CET, clima, feriados)
 │   ├── experimento/
 │   │   ├── avaliacao_v2.py       avaliação do artigo (preparar → rodar → avaliar)
+│   │   ├── analise_complementar.py  comparações com cada método, TOST, cobertura, erro por passo, parcelas
+│   │   ├── horizonte_origem12h.py   mesmas datas com origem às 12h (efeito do horizonte)
 │   │   └── experimento_previsao.py  linhas de base, métricas e adaptador do Chronos-2
-│   ├── tests/                    34 testes automatizados (sem internet)
+│   ├── tests/                    41 testes automatizados (sem internet)
 │   ├── dados/
 │   │   ├── bruto/                arquivos originais da CET, do clima e dos feriados + manifesto com SHA-256
 │   │   ├── tratado/              clima horário e calendário diário já processados
 │   │   ├── entrada/              dicionário de dados da CET
 │   │   └── logs/                 registro de cada comando executado no pipeline
 │   ├── resultados/v2/            previsões, métricas, testes estatísticos e figuras do artigo
+│   ├── resultados/v2_origem12h/  previsões e erro por hora com origem às 12h
+│   ├── resultados/verificacao/   registro da reprodução completa (reproducao_completa.json)
 │   ├── requirements.txt          versões exatas das bibliotecas
 │   └── README.md                 detalhes do pipeline e das fontes
 └── app/                          MVP
@@ -135,7 +145,7 @@ python -m venv .venv
 # bibliotecas da API (o MVP usa o mesmo ambiente)
 .\.venv\Scripts\python.exe -m pip install -r ..\app\requirements.txt
 
-# testes do pipeline e do experimento: devem terminar com "Ran 34 tests ... OK"
+# testes do pipeline e do experimento: devem terminar com "Ran 41 tests ... OK"
 .\.venv\Scripts\python.exe -m unittest
 ```
 
@@ -250,7 +260,20 @@ $py = ".\.venv\Scripts\python.exe"
 
 # métricas, intervalos de confiança, testes estatísticos e figuras
 & $py experimento\avaliacao_v2.py avaliar --saida resultados\reproducao
+
+# horizonte: as mesmas datas com origem às 12h (cerca de 25 min; uma família de cada vez)
+foreach ($f in "baselines", "ets", "lgbm", "chronos") { & $py experimento\horizonte_origem12h.py rodar --modelos $f --entrada resultados\reproducao --saida resultados\reproducao_12h }
+& $py experimento\horizonte_origem12h.py avaliar --entrada resultados\reproducao --saida resultados\reproducao_12h
+
+# análises complementares do artigo (Tabela 2, cobertura, erro por passo, parcelas e Figura 1)
+& $py experimento\analise_complementar.py --saida resultados\reproducao --origem12h resultados\reproducao_12h
 ```
+
+**Reprodução já feita.** Em 26 e 27/11/2026, todo o experimento foi refeito a partir da tag `v2.0`, numa cópia
+isolada, dos arquivos brutos às métricas (inclusive as quatro variantes do Chronos-2 nas 46 origens), com os pesos
+`amazon/chronos-2` na revisão `29ec3766d36d6f73f0696f85560a422f50e8498c`. O registro, com a comparação valor a valor,
+está em `pipeline_mobilidade/resultados/verificacao/reproducao_completa.json`. Para usar a mesma revisão dos pesos,
+baixe-a uma vez e rode com `HF_HUB_OFFLINE=1`, ou passe `revision=` com esse identificador ao carregar o modelo.
 
 Recomendações:
 
@@ -365,7 +388,10 @@ Arquivos de resultado (`pipeline_mobilidade/resultados/v2/`):
 | `previsoes_*.parquet` | todas as previsões horárias (com quantis nos métodos probabilísticos) |
 | `tabela_corredores.csv`, `quadro_regiao_tipo.csv` | caracterização e erro por corredor, região e tipo de via |
 | `metadados_series.csv`, `preparo.json`, `series_todas.parquet` | as 272 combinações, critérios de seleção, lacunas e séries horárias |
-| `fig_ganho_por_serie.png`, `fig_mae_por_hora.png` | figuras do artigo |
+| `analise_complementar.json`, `comparacoes_pareadas.csv` | Chronos-2 × cada método (todas as horas e horas com lentidão), TOST, cobertura, erro por passo |
+| `cobertura_detalhada.csv`, `erro_por_passo.csv`, `contribuicao_corredores.csv` | incerteza por tipo de hora, erro por passo do horizonte e parcela de cada corredor |
+| `fig_erro_por_hora_e_horizonte.png` | Figura 1 do artigo (`fig_ganho_por_serie.png` e `fig_mae_por_hora.png` são da versão de 11/11) |
+| `../v2_origem12h/` | previsões com origem às 12h e `horizonte.json` |
 
 Detalhes das fontes e dos comandos de coleta estão em `pipeline_mobilidade/README.md`.
 
@@ -402,8 +428,20 @@ Detalhes das fontes e dos comandos de coleta estão em `pipeline_mobilidade/READ
 ## Licenças
 
 - **Código:** MIT (ver `LICENSE`).
+- **Produtos derivados** (séries, previsões, métricas, tabelas e figuras em `pipeline_mobilidade/resultados/` e
+  `pipeline_mobilidade/dados/tratado/`): Creative Commons Atribuição 4.0 (CC BY 4.0), com crédito às fontes de origem.
 - **Dados de terceiros** em `pipeline_mobilidade/dados/bruto/`: CET (CC BY), Open-Meteo (CC BY 4.0) e BrasilAPI, com
   os créditos em `LICENSE`.
+
+## Versões
+
+| Tag | O que é |
+|---|---|
+| `v2.0` | código, dados e resultados do artigo entregue em 11/11/2026 |
+| `v2.1` | revisão de 27/11/2026: análises complementares (comparação com cada método, horas com lentidão, TOST, cobertura, horizonte com origem às 12h), registro da reprodução completa e licenças |
+
+O artigo cita a tag e o commit. O código de previsão (`avaliacao_v2.py`, `experimento_previsao.py` e `mobilidade/`) é
+o mesmo nas duas tags.
 
 Ambiente usado nos resultados publicados: Python 3.12.10, pandas 2.3.3, numpy 2.5.4, scipy 1.18.1, statsforecast
 2.1.1, lightgbm 4.7.0, torch 2.14.1 (CPU) e chronos-forecasting 2.3.2 (versões fixadas em

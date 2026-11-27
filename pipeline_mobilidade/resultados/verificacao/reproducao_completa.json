@@ -1,0 +1,287 @@
+{
+  "o_que_e": "Reprodução completa, numa cópia isolada clonada da tag, de todas as previsões (linhas de base, AutoETS, LightGBM e as quatro variantes do Chronos-2 nas 46 origens), das métricas, dos testes e das tabelas, a partir dos arquivos brutos da CET, do Open-Meteo e da BrasilAPI incluídos no repositório.",
+  "tag": "v2.0",
+  "commit": "34637dfc8cbd10298062a725df6308200bbc0bbd",
+  "repositorio": "publicacao/repositorio (clone local da tag)",
+  "inicio": "2026-11-26 23:54:11",
+  "fim": "2026-11-27 03:18:00",
+  "duracao_total_etapas_h": 3.39,
+  "maquina": {
+    "sistema": "Windows-11-10.0.26300-SP0",
+    "processador": "AMD64 Family 23 Model 113 Stepping 0, AuthenticAMD",
+    "nucleos_logicos": 12
+  },
+  "python": "3.12.10",
+  "pacotes": {
+    "pandas": "2.3.3",
+    "numpy": "2.5.4",
+    "scipy": "1.18.1",
+    "pyarrow": "26.0.0",
+    "statsforecast": "2.1.1",
+    "lightgbm": "4.7.0",
+    "torch": "2.14.1+cpu",
+    "chronos-forecasting": "2.3.2",
+    "transformers": "5.20.2",
+    "huggingface-hub": "2.3.0",
+    "matplotlib": "3.11.2"
+  },
+  "modelo_chronos": {
+    "repositorio": "amazon/chronos-2",
+    "revisao": "29ec3766d36d6f73f0696f85560a422f50e8498c",
+    "lido_do_cache_local": true
+  },
+  "etapas": [
+    {
+      "etapa": "preparar",
+      "comando": "python experimento/avaliacao_v2.py preparar --saida resultados/reproducao",
+      "inicio": "2026-11-26 23:54:13",
+      "fim": "2026-11-26 23:54:19",
+      "duracao_min": 0.1,
+      "saida": 0
+    },
+    {
+      "etapa": "baselines",
+      "comando": "python experimento/avaliacao_v2.py rodar --modelos baselines --saida resultados/reproducao",
+      "inicio": "2026-11-26 23:54:19",
+      "fim": "2026-11-26 23:54:41",
+      "duracao_min": 0.4,
+      "saida": 0
+    },
+    {
+      "etapa": "ets",
+      "comando": "python experimento/avaliacao_v2.py rodar --modelos ets --saida resultados/reproducao",
+      "inicio": "2026-11-26 23:54:41",
+      "fim": "2026-11-27 00:00:25",
+      "duracao_min": 5.7,
+      "saida": 0
+    },
+    {
+      "etapa": "lgbm",
+      "comando": "python experimento/avaliacao_v2.py rodar --modelos lgbm --saida resultados/reproducao",
+      "inicio": "2026-11-27 00:00:25",
+      "fim": "2026-11-27 00:05:57",
+      "duracao_min": 5.5,
+      "saida": 0
+    },
+    {
+      "etapa": "chronos",
+      "comando": "python experimento/avaliacao_v2.py rodar --modelos chronos --saida resultados/reproducao",
+      "inicio": "2026-11-27 00:05:57",
+      "fim": "2026-11-27 00:33:13",
+      "duracao_min": 27.3,
+      "saida": 0
+    },
+    {
+      "etapa": "chronos_cov",
+      "comando": "python experimento/avaliacao_v2.py rodar --modelos chronos_cov --saida resultados/reproducao",
+      "inicio": "2026-11-27 00:33:13",
+      "fim": "2026-11-27 01:48:18",
+      "duracao_min": 75.1,
+      "saida": 0
+    },
+    {
+      "etapa": "chronos_oraculo",
+      "comando": "python experimento/avaliacao_v2.py rodar --modelos chronos_oraculo --saida resultados/reproducao",
+      "inicio": "2026-11-27 01:48:18",
+      "fim": "2026-11-27 03:02:48",
+      "duracao_min": 74.5,
+      "saida": 0
+    },
+    {
+      "etapa": "chronos_nan",
+      "comando": "python experimento/avaliacao_v2.py rodar --modelos chronos_nan --saida resultados/reproducao",
+      "inicio": "2026-11-27 03:02:48",
+      "fim": "2026-11-27 03:17:36",
+      "duracao_min": 14.8,
+      "saida": 0
+    },
+    {
+      "etapa": "avaliar",
+      "comando": "python experimento/avaliacao_v2.py avaliar --saida resultados/reproducao",
+      "inicio": "2026-11-27 03:17:36",
+      "fim": "2026-11-27 03:17:44",
+      "duracao_min": 0.1,
+      "saida": 0
+    }
+  ],
+  "tratado_reconstruido_do_bruto": {
+    "clima_horario": {
+      "identico": true,
+      "linhas": 17520,
+      "max_dif_abs": 0.0,
+      "colunas_nao_numericas_diferentes": [],
+      "sha256_publicado": "58d25aeee1a8cde81815a5141ad34c17c5d9a6e448fcfc527ef4694d453d5a69",
+      "sha256_reconstruido": "e5cbe368c217dcb266e67b546c59bf7f8aec8d5bcfd850172f3c8c3be6f95d54"
+    },
+    "calendario_diario": {
+      "identico": true,
+      "linhas": 730,
+      "max_dif_abs": 0.0,
+      "colunas_nao_numericas_diferentes": [],
+      "sha256_publicado": "4e0dde0f54e07495c34146b70f88f1c2baf56929b1261e79fd364b4304fad874",
+      "sha256_reconstruido": "a361f474888d8a28ebb60449cabe993efaad1aa8ab876a7430c19bf335796771"
+    }
+  },
+  "comparacao": {
+    "previsoes": {
+      "previsoes_baselines.parquet": {
+        "identico": true,
+        "linhas": 408480,
+        "max_dif_abs": 0.0,
+        "colunas_nao_numericas_diferentes": [],
+        "sha256_igual": true
+      },
+      "previsoes_chronos.parquet": {
+        "identico": true,
+        "linhas": 81696,
+        "max_dif_abs": 0.0,
+        "colunas_nao_numericas_diferentes": [],
+        "sha256_igual": true
+      },
+      "previsoes_chronos_cov.parquet": {
+        "identico": true,
+        "linhas": 47472,
+        "max_dif_abs": 0.0,
+        "colunas_nao_numericas_diferentes": [],
+        "sha256_igual": true
+      },
+      "previsoes_chronos_nan.parquet": {
+        "identico": true,
+        "linhas": 47472,
+        "max_dif_abs": 0.0,
+        "colunas_nao_numericas_diferentes": [],
+        "sha256_igual": true
+      },
+      "previsoes_chronos_oraculo.parquet": {
+        "identico": true,
+        "linhas": 47472,
+        "max_dif_abs": 0.0,
+        "colunas_nao_numericas_diferentes": [],
+        "sha256_igual": true
+      },
+      "previsoes_ets.parquet": {
+        "identico": true,
+        "linhas": 81696,
+        "max_dif_abs": 0.0,
+        "colunas_nao_numericas_diferentes": [],
+        "sha256_igual": true
+      },
+      "previsoes_lgbm.parquet": {
+        "identico": true,
+        "linhas": 81696,
+        "max_dif_abs": 0.0,
+        "colunas_nao_numericas_diferentes": [],
+        "sha256_igual": true
+      }
+    },
+    "tabelas": {
+      "metadados_series.csv": {
+        "identico": true,
+        "linhas": 272,
+        "max_dif_abs": 0.0,
+        "colunas_nao_numericas_diferentes": []
+      },
+      "metricas_por_janela.csv": {
+        "identico": true,
+        "linhas": 33166,
+        "max_dif_abs": 0.0,
+        "colunas_nao_numericas_diferentes": []
+      },
+      "metricas_por_serie.csv": {
+        "identico": true,
+        "linhas": 473,
+        "max_dif_abs": 0.0,
+        "colunas_nao_numericas_diferentes": []
+      },
+      "tabela_corredores.csv": {
+        "identico": true,
+        "linhas": 43,
+        "max_dif_abs": 0.0,
+        "colunas_nao_numericas_diferentes": []
+      },
+      "quadro_regiao_tipo.csv": {
+        "identico": true,
+        "linhas": 8,
+        "max_dif_abs": 0.0,
+        "colunas_nao_numericas_diferentes": []
+      }
+    },
+    "figuras": {
+      "fig_ganho_por_serie.png": {
+        "sha256_igual": true
+      },
+      "fig_mae_por_hora.png": {
+        "sha256_igual": true
+      }
+    },
+    "series_todas": {
+      "identico": true,
+      "linhas": 4131832,
+      "max_dif_abs": 0.0,
+      "colunas_nao_numericas_diferentes": []
+    },
+    "preparo": {
+      "identico": true,
+      "valores_comparados": 25,
+      "max_dif_abs": 0.0,
+      "diferencas": [],
+      "so_publicado": [],
+      "so_reproduzido": []
+    },
+    "resultado_v2": {
+      "identico": true,
+      "valores_comparados": 648,
+      "max_dif_abs": 0.0,
+      "diferencas": [],
+      "so_publicado": [],
+      "so_reproduzido": []
+    },
+    "MAE_medio_43_series": {
+      "AutoETS": {
+        "publicado": 0.2610046657030107,
+        "reproduzido": 0.2610046657030107
+      },
+      "Chronos-2": {
+        "publicado": 0.21107675326651976,
+        "reproduzido": 0.21107675326651976
+      },
+      "Chronos-2 (lacunas como NaN)": {
+        "publicado": 0.21224059571950493,
+        "reproduzido": 0.21224059571950493
+      },
+      "Chronos-2 + clima observado": {
+        "publicado": 0.2079795391183586,
+        "reproduzido": 0.2079795391183586
+      },
+      "Chronos-2 + covariáveis": {
+        "publicado": 0.2087012485009459,
+        "reproduzido": 0.2087012485009459
+      },
+      "Ingênuo": {
+        "publicado": 0.2588533556622851,
+        "reproduzido": 0.2588533556622851
+      },
+      "LightGBM": {
+        "publicado": 0.21097322770902288,
+        "reproduzido": 0.21097322770902288
+      },
+      "Mediana hora-semana": {
+        "publicado": 0.23766827287664308,
+        "reproduzido": 0.23766827287664308
+      },
+      "Sazonal diário": {
+        "publicado": 0.28430301019548365,
+        "reproduzido": 0.28430301019548365
+      },
+      "Sazonal semanal": {
+        "publicado": 0.2796666666666667,
+        "reproduzido": 0.2796666666666667
+      },
+      "Zero": {
+        "publicado": 0.26895101322885073,
+        "reproduzido": 0.26895101322885073
+      }
+    }
+  },
+  "resultado": "idêntico ao publicado"
+}
